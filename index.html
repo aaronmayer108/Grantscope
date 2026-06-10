@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrantScope — Funder Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F6F1; --card:#FBFCF9; --ink:#1B2A24; --muted:#5C6B62;
+  --pine:#2F5D4A; --line:#D7DED4; --amber:#C99A3C; --amber-soft:#F3E7CC;
+  --stamp-open:#2F5D4A; --stamp-closed:#A33524; --peer:#EAF1EA;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;padding:0 0 80px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{border-bottom:2px solid var(--ink);padding:34px 0 18px;margin-bottom:6px}
+.eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--pine);text-transform:uppercase}
+h1{font:600 34px/1.15 "IBM Plex Serif",serif;margin:8px 0 6px}
+.sub{color:var(--muted);max-width:62ch}
+.meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.meta b{display:block;font-size:21px;font-weight:500;color:var(--ink)}
+.meta span{color:var(--muted)}
+.banner{background:var(--amber-soft);border:1px solid var(--amber);border-radius:6px;padding:10px 14px;margin:16px 0 0;font-size:13.5px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:5}
+.controls input[type=search]{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);font:inherit;color:var(--ink)}
+.controls select,.controls button{padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);font:13.5px "IBM Plex Sans",sans-serif;color:var(--ink);cursor:pointer}
+.controls label{display:flex;gap:7px;align-items:center;font-size:13.5px;color:var(--muted);cursor:pointer}
+.controls input:focus-visible,.controls select:focus-visible,.controls button:focus-visible,
+.row:focus-visible,.statusSel:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.funder{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:14px 0;overflow:hidden}
+.row{display:grid;grid-template-columns:64px 1fr auto auto;gap:16px;align-items:center;padding:16px 18px;cursor:pointer;border:0;width:100%;background:none;text-align:left;font:inherit;color:inherit}
+.fit{font-family:"IBM Plex Mono",monospace}
+.fit b{display:block;font-size:22px;font-weight:500}
+.fit i{font-style:normal;font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
+.fitbar{height:3px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
+.fitbar i{display:block;height:100%;background:var(--amber)}
+.fname{font:600 17px/1.3 "IBM Plex Serif",serif}
+.fdetail{font-size:12.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace;margin-top:3px}
+.peerbadge{display:inline-block;background:var(--peer);color:var(--pine);border:1px solid var(--pine);border-radius:4px;font:500 11px/1 "IBM Plex Mono",monospace;padding:4px 7px;margin-left:8px;vertical-align:1px}
+.stamp{font:600 11px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;border:2px solid;border-radius:4px;padding:7px 9px;transform:rotate(-2.5deg);white-space:nowrap}
+.stamp.open{color:var(--stamp-open);border-color:var(--stamp-open)}
+.stamp.closed{color:var(--stamp-closed);border-color:var(--stamp-closed)}
+.statusSel{border:1px solid var(--line);border-radius:6px;background:var(--paper);font:12.5px "IBM Plex Sans",sans-serif;padding:7px 8px;color:var(--ink)}
+.detail{display:none;border-top:1px solid var(--line);padding:16px 18px;background:var(--paper)}
+.funder.openrow .detail{display:block}
+.detail h3{font:600 12px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--pine);margin:14px 0 8px}
+.detail h3:first-child{margin-top:0}
+.appgrid{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;font-size:13.5px}
+.appgrid dt{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.amt,th.amt{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+tr.peer td{background:var(--peer)}
+.empty{padding:48px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;font:600 18px "IBM Plex Serif",serif;color:var(--ink);margin-bottom:6px}
+footer{margin-top:40px;font-size:12.5px;color:var(--muted)}
+@media (max-width:680px){.row{grid-template-columns:56px 1fr;row-gap:10px}.row .stamp,.row .statusSel{grid-column:2}}
+@media (prefers-reduced-motion:no-preference){.funder{transition:border-color .15s}.funder:hover{border-color:var(--pine)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">GrantScope · built from IRS 990 filings</div>
+  <h1>Funder Ledger</h1>
+  <p class="sub">Foundations ranked by fit for residency, fellowship, and field-building work — scored on grants to peer organizations, purpose-text keywords, grant size, and whether they accept unsolicited applications.</p>
+  <div class="meta" id="meta"></div>
+  <div class="banner" id="banner" hidden></div>
+</header>
+
+<div class="controls">
+  <input type="search" id="q" placeholder="Filter by funder, recipient, or purpose…" aria-label="Filter funders">
+  <select id="sort" aria-label="Sort order">
+    <option value="fit">Sort: fit score</option>
+    <option value="peer">Sort: peer grants</option>
+    <option value="total">Sort: total paid</option>
+    <option value="median">Sort: median grant</option>
+  </select>
+  <label><input type="checkbox" id="openOnly"> Accepts applications</label>
+  <button id="csv">Export CSV</button>
+</div>
+
+<main id="list"></main>
+<footer>Grant data parsed from each funder's most recent e-filed Form 990 / 990-PF via ProPublica Nonprofit Explorer. Figures reflect filed tax years and lag current giving by 1–2 years. Statuses you set are saved in this browser.</footer>
+</div>
+
+<script>
+const DATA = {"generated": "2026-06-09", "sample": true, "funders": [{"name": "Sierra Meridian Foundation (SAMPLE)", "ein": "00-0000001", "fit": 38.4, "accepts_applications": true, "latest_year": "2024", "n_grants": 41, "total_paid": 6250000, "n_peer_grants": 2, "median_relevant_grant": 150000, "application": {"preselected_only": false, "how_to_apply": "Letter of inquiry through website; full proposal by invitation", "deadlines": "Rolling; board meets quarterly", "restrictions": "501(c)(3) public charities; US programs only"}, "top_grants": [{"year": "2024", "recipient": "Example Alignment Institute", "amount": 400000, "purpose": "Talent pipeline residency cohorts for technical AI safety", "peer": true, "kw_points": 15}, {"year": "2024", "recipient": "Example Rationality Center", "amount": 150000, "purpose": "Workshops and field building for emerging technology researchers", "peer": true, "kw_points": 9}, {"year": "2023", "recipient": "Demo University CS Dept", "amount": 120000, "purpose": "Graduate fellowship in machine learning", "kw_points": 7}]}, {"name": "Northgate Charitable Trust (SAMPLE)", "ein": "00-0000002", "fit": 21.1, "accepts_applications": true, "latest_year": "2023", "n_grants": 88, "total_paid": 12400000, "n_peer_grants": 1, "median_relevant_grant": 75000, "application": {"preselected_only": false, "how_to_apply": "Online application portal opens each January", "deadlines": "March 15 annually", "restrictions": "No grants to individuals; no capital campaigns"}, "top_grants": [{"year": "2023", "recipient": "Example Engineer Fellowship", "amount": 75000, "purpose": "Cohort program placing engineers at nonprofits", "peer": true, "kw_points": 6}, {"year": "2023", "recipient": "Demo Workforce Alliance", "amount": 60000, "purpose": "Technology workforce capacity building", "kw_points": 3}]}, {"name": "Bellweather Family Fund (SAMPLE)", "ein": "00-0000003", "fit": 6.8, "accepts_applications": false, "latest_year": "2024", "n_grants": 19, "total_paid": 2100000, "n_peer_grants": 0, "median_relevant_grant": 50000, "application": {"preselected_only": true, "how_to_apply": "", "deadlines": "", "restrictions": "Contributions to preselected organizations only"}, "top_grants": [{"year": "2024", "recipient": "Demo Science Education Fund", "amount": 50000, "purpose": "STEM education and research innovation", "kw_points": 2}]}]};
+const STATUSES = ["To review","Researching","Drafting","Submitted","Funded","Declined","Skip"];
+const $ = s => document.querySelector(s);
+const fmt$ = n => n ? "$" + Number(n).toLocaleString() : "—";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let store = {};
+try { store = JSON.parse(localStorage.getItem("grantscope-status") || "{}"); } catch(e) {}
+
+function meta(){
+  const fs = DATA.funders;
+  const open = fs.filter(f=>f.accepts_applications).length;
+  const peers = fs.reduce((a,f)=>a+f.n_peer_grants,0);
+  $("#meta").innerHTML =
+    `<div><b>${fs.length}</b><span>funders indexed</span></div>`+
+    `<div><b>${open}</b><span>accept applications</span></div>`+
+    `<div><b>${peers}</b><span>grants to peer orgs</span></div>`+
+    `<div><b>${esc(DATA.generated)}</b><span>data generated</span></div>`;
+  if (DATA.sample){ const b=$("#banner"); b.hidden=false;
+    b.textContent="Sample data — fictional foundations for demonstration. Run `python3 grantscope.py all` to replace with real filings."; }
+}
+
+function maxFit(){ return Math.max(...DATA.funders.map(f=>f.fit), 1); }
+
+function grantRows(f){
+  if (!f.top_grants.length) return "<p class='sub'>No grants matched peers or keywords in the parsed filings.</p>";
+  return `<table><thead><tr><th>Year</th><th>Recipient</th><th class="amt">Amount</th><th>Stated purpose</th></tr></thead><tbody>` +
+    f.top_grants.map(g=>`<tr class="${g.peer?'peer':''}"><td>${esc(g.year)}</td><td>${esc(g.recipient)}${g.peer?' <span class="peerbadge">PEER</span>':''}</td><td class="amt">${fmt$(g.amount)}</td><td>${esc(g.purpose)}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+
+function appInfo(f){
+  const a = f.application || {};
+  if (!a.how_to_apply && !a.deadlines && !a.restrictions)
+    return "<p class='sub'>No application details disclosed in Part XV — check the funder's website.</p>";
+  return `<dl class="appgrid">
+    ${a.how_to_apply?`<dt>How to apply</dt><dd>${esc(a.how_to_apply)}</dd>`:""}
+    ${a.deadlines?`<dt>Deadlines</dt><dd>${esc(a.deadlines)}</dd>`:""}
+    ${a.restrictions?`<dt>Restrictions</dt><dd>${esc(a.restrictions)}</dd>`:""}
+  </dl>`;
+}
+
+function render(){
+  const q = $("#q").value.toLowerCase();
+  const openOnly = $("#openOnly").checked;
+  const sort = $("#sort").value;
+  let fs = DATA.funders.filter(f=>{
+    if (openOnly && !f.accepts_applications) return false;
+    if (!q) return true;
+    const a = f.application||{};
+    const blob = (f.name+" "+a.how_to_apply+" "+a.restrictions+" "+a.deadlines+" "+f.top_grants.map(g=>g.recipient+" "+g.purpose).join(" ")).toLowerCase();
+    return blob.includes(q);
+  });
+  const key = {fit:"fit",peer:"n_peer_grants",total:"total_paid",median:"median_relevant_grant"}[sort];
+  fs = fs.slice().sort((a,b)=>b[key]-a[key]);
+  if (!fs.length){ $("#list").innerHTML = `<div class="empty"><b>No funders match</b>Clear the filter or uncheck “Accepts applications” to widen the view.</div>`; return; }
+  const mf = maxFit();
+  $("#list").innerHTML = fs.map(f=>{
+    const st = store[f.ein] || STATUSES[0];
+    return `<article class="funder" data-ein="${f.ein}">
+      <div class="row" role="button" tabindex="0" aria-expanded="false">
+        <div class="fit"><b>${f.fit.toFixed(1)}</b><i>FIT</i><div class="fitbar"><i style="width:${Math.max(4,100*f.fit/mf)}%"></i></div></div>
+        <div><div class="fname">${esc(f.name)}</div>
+          <div class="fdetail">EIN ${f.ein} · FY${esc(f.latest_year)} · ${f.n_grants} grants · ${fmt$(f.total_paid)} paid${f.n_peer_grants?` · <strong>${f.n_peer_grants} to peers</strong>`:""} · median relevant ${fmt$(f.median_relevant_grant)}</div></div>
+        <span class="stamp ${f.accepts_applications?'open':'closed'}">${f.accepts_applications?'ACCEPTS APPLICATIONS':'PRESELECTED ONLY'}</span>
+        <select class="statusSel" aria-label="Pipeline status for ${esc(f.name)}">${STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join("")}</select>
+      </div>
+      <div class="detail">
+        <h3>How they say to apply (990-PF Part XV)</h3>${appInfo(f)}
+        <h3>Relevant grants on record</h3>${grantRows(f)}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+$("#list").addEventListener("click", e=>{
+  const sel = e.target.closest(".statusSel");
+  if (sel){ e.stopPropagation(); return; }
+  const row = e.target.closest(".row");
+  if (!row) return;
+  const card = row.closest(".funder");
+  card.classList.toggle("openrow");
+  row.setAttribute("aria-expanded", card.classList.contains("openrow"));
+});
+$("#list").addEventListener("keydown", e=>{
+  if ((e.key!=="Enter" && e.key!==" ") || !e.target.classList.contains("row")) return;
+  e.preventDefault(); e.target.click();
+});
+$("#list").addEventListener("change", e=>{
+  const sel = e.target.closest(".statusSel");
+  if (!sel) return;
+  store[sel.closest(".funder").dataset.ein] = sel.value;
+  try { localStorage.setItem("grantscope-status", JSON.stringify(store)); } catch(err) {}
+});
+["q","sort","openOnly"].forEach(id=>$("#"+id).addEventListener("input", render));
+$("#csv").addEventListener("click", ()=>{
+  const head = ["name","ein","fit","accepts_applications","status","latest_year","n_grants","total_paid","n_peer_grants","median_relevant_grant","deadlines"];
+  const lines = [head.join(",")].concat(DATA.funders.map(f=>{
+    const vals = [f.name,f.ein,f.fit,f.accepts_applications,(store[f.ein]||STATUSES[0]),f.latest_year,f.n_grants,f.total_paid,f.n_peer_grants,f.median_relevant_grant,(f.application||{}).deadlines||""];
+    return vals.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",");
+  }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/csv"}));
+  a.download = "grantscope_funders.csv"; a.click();
+});
+
+meta(); render();
+</script>
+</body>
+</html>
